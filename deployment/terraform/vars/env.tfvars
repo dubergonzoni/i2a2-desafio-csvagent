@@ -1,0 +1,11 @@
+staging_project_id = "i2a2-aiagents"
+prod_project_id = "i2a2-aiagents"
+cicd_runner_project_id = "i2a2-aiagents"
+region = "us-central1"
+repository_name = "i2a2-desafio-csvagent"
+repository_owner = "dubergonzoni"
+host_connection_name = "git-i2a2-desafio-csvagent"
+create_cb_connection = true
+create_repository = false
+github_app_installation_id = "89165437"
+github_pat_secret_id = "git-i2a2-desafio-csvagent-github-oauthtoken-d206f0"
