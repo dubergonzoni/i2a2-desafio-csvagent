@@ -27,7 +27,8 @@ from opentelemetry.sdk.trace import TracerProvider, export
 from vertexai._genai.types import AgentEngine, AgentEngineConfig
 from vertexai.agent_engines.templates.adk import AdkApp
 
-from app.agent import root_agent
+#from app.agent import root_agent
+from .agent import root_agent
 from app.utils.deployment import (
     parse_env_vars,
     print_deployment_success,
