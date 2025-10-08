@@ -29,7 +29,7 @@ from vertexai.agent_engines.templates.adk import AdkApp
 
 #from app.agent import root_agent
 from .agent import root_agent
-from app.utils.deployment import (
+from .utils.deployment import (
     parse_env_vars,
     print_deployment_success,
     write_deployment_metadata,
