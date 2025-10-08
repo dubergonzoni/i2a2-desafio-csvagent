@@ -136,6 +136,7 @@ celerybeat.pid
 
 # Environments
 .env
+*.env
 .envrc
 .venv
 env/
@@ -208,3 +209,79 @@ __marimo__/
 
 # Files
 *.csv
+
+# Ignore Terraform variable files, which often contain sensitive IDs
+*.tfvars
+*.tfvars.json
+
+# Ignore Google Cloud credentials files
+*.json
+!/agents/eda_agent/schemas/*.json # Example of how to un-ignore specific JSONs if needed
+
+# --- Python ---
+# Byte-compiled / optimized / C extensions
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# --- Virtual Environments ---
+.venv/
+venv/
+env/
+.env/
+
+# --- Terraform ---
+# Local Terraform state files and plans
+*.tfstate
+*.tfstate.*.backup
+*.tfplan
+
+# .terraform folder contains provider binaries and modules
+.terraform/
+.terraform.lock.hcl
+
+# --- User-specific files ---
+# IDE / Editor folders
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- Log and Data files ---
+# General log files
+*.log
+
+# The large CSV file we specifically wanted to ignore
+agents/eda_agent/data/*.csv
+
+# --- Test Artifacts ---
+.pytest_cache/
+.coverage
+htmlcov/

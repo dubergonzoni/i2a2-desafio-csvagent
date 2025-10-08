@@ -23,8 +23,8 @@ resource "google_project_iam_member" "bigquery_data_editor" {
 resource "google_bigquery_dataset" "feedback_dataset" {
   for_each      = local.deploy_project_ids
   project       = each.value
-  dataset_id    = replace("${var.project_name}_feedback", "-", "_")
-  friendly_name = "${var.project_name}_feedback"
+  dataset_id    = replace("${var.project_name}_feedback-${each.key}", "-", "_")
+  friendly_name = "${var.project_name}_feedback-${each.key}"
   location      = var.region
   depends_on    = [resource.google_project_service.cicd_services, resource.google_project_service.deploy_project_services]
 }
@@ -32,8 +32,8 @@ resource "google_bigquery_dataset" "feedback_dataset" {
 resource "google_bigquery_dataset" "telemetry_logs_dataset" {
   for_each      = local.deploy_project_ids
   project       = each.value
-  dataset_id    = replace("${var.project_name}_telemetry", "-", "_")
-  friendly_name = "${var.project_name}_telemetry"
+  dataset_id  = replace("${var.project_name}_telemetry-${each.key}", "-", "_")
+  friendly_name = "${var.project_name}_telemetry-${each.key}"
   location      = var.region
   depends_on    = [resource.google_project_service.cicd_services, resource.google_project_service.deploy_project_services]
 }
@@ -44,7 +44,7 @@ module "log_export_to_bigquery" {
   source  = "terraform-google-modules/log-export/google"
   version = "10.0.0"
 
-  log_sink_name          = "${var.project_name}_telemetry"
+  log_sink_name          = "${var.project_name}_telemetry-${each.key}"
   parent_resource_type   = "project"
   parent_resource_id     = each.value
   destination_uri        = "bigquery.googleapis.com/projects/${each.value}/datasets/${google_bigquery_dataset.telemetry_logs_dataset[each.key].dataset_id}"
@@ -59,7 +59,7 @@ module "feedback_export_to_bigquery" {
 
   source                 = "terraform-google-modules/log-export/google"
   version                = "10.0.0"
-  log_sink_name          = "${var.project_name}_feedback"
+  log_sink_name          = "${var.project_name}_feedback-${each.key}"
   parent_resource_type   = "project"
   parent_resource_id     = each.value
   destination_uri        = "bigquery.googleapis.com/projects/${each.value}/datasets/${google_bigquery_dataset.feedback_dataset[each.key].dataset_id}"
