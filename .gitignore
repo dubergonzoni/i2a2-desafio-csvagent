@@ -285,5 +285,4 @@ agents/eda_agent/data/*.csv
 .pytest_cache/
 .coverage
 htmlcov/
-pyproject.toml
-.streamlit
+.streamlit\n# Streamlit secrets file\n.streamlit/secrets.toml
