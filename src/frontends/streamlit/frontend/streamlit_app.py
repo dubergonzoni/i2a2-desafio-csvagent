@@ -14,23 +14,26 @@
 
 # mypy: disable-error-code="arg-type"
 import json
-import os  # <-- ADICIONADO AQUI
+import os
 import uuid
 from collections.abc import Sequence
 from functools import partial
 from typing import Any
 
 import streamlit as st
-from google.cloud import aiplatform  # <-- ADICIONADO AQUI
+from google.cloud import aiplatform
 from langchain_core.messages import HumanMessage
 from streamlit_feedback import streamlit_feedback
 
-from frontend.side_bar import SideBar
-from frontend.style.app_markdown import MARKDOWN_STR
-from frontend.utils.local_chat_history import LocalChatMessageHistory
-from frontend.utils.message_editing import MessageEditing
-from frontend.utils.multimodal_utils import format_content, get_parts_from_files
-from frontend.utils.stream_handler import Client, StreamHandler, get_chain_response
+# --- INÍCIO DAS CORREÇÕES ---
+# As importações foram alteradas para relativas (adicionando um '.')
+from .side_bar import SideBar
+from .style.app_markdown import MARKDOWN_STR
+from .utils.local_chat_history import LocalChatMessageHistory
+from .utils.message_editing import MessageEditing
+from .utils.multimodal_utils import format_content
+from .utils.stream_handler import Client, StreamHandler, get_chain_response
+# --- FIM DAS CORREÇÕES ---
 
 USER = "my_user"
 EMPTY_CHAT_NAME = "Empty chat"
@@ -39,12 +42,12 @@ EMPTY_CHAT_NAME = "Empty chat"
 def setup_page() -> None:
     """Configure the Streamlit page settings."""
     st.set_page_config(
-        page_title="EDA Agent Playground",  # <-- NOME MODIFICADO
+        page_title="EDA Agent Playground",
         layout="wide",
         initial_sidebar_state="auto",
         menu_items=None,
     )
-    st.title("CSV Analysis Agent") # <-- NOME MODIFICADO
+    st.title("CSV Analysis Agent")
     st.markdown(MARKDOWN_STR, unsafe_allow_html=True)
 
 
@@ -159,7 +162,7 @@ def display_tool_output(
         st.markdown(msg, unsafe_allow_html=True)
 
 
-def handle_user_input(agent_engine_id: str) -> None: # <-- MODIFICADO
+def handle_user_input(agent_engine_id: str) -> None:
     """Process user input, generate AI response, and update chat history."""
     prompt = st.chat_input() or st.session_state.modified_prompt
     if prompt:
@@ -172,7 +175,7 @@ def handle_user_input(agent_engine_id: str) -> None: # <-- MODIFICADO
 
         display_user_input(parts)
         generate_ai_response(
-            remote_agent_engine_id=agent_engine_id # <-- MODIFICADO
+            remote_agent_engine_id=agent_engine_id
         )
         update_chat_title()
         st.rerun()
@@ -187,7 +190,7 @@ def display_user_input(parts: Sequence[dict[str, Any]]) -> None:
 
 
 def generate_ai_response(
-    remote_agent_engine_id: str, # <-- MODIFICADO
+    remote_agent_engine_id: str,
 ) -> None:
     """Generate and display the AI's response to the user's input."""
     ai_message = st.chat_message("ai")
@@ -216,7 +219,7 @@ def update_chat_title() -> None:
     )
 
 
-def display_feedback(agent_engine_id: str) -> None: # <-- MODIFICADO
+def display_feedback(agent_engine_id: str) -> None:
     """Display a feedback component and log the feedback if provided."""
     if st.session_state.run_id is not None:
         feedback = streamlit_feedback(
@@ -226,7 +229,7 @@ def display_feedback(agent_engine_id: str) -> None: # <-- MODIFICADO
         )
         if feedback is not None:
             client = Client(
-                remote_agent_engine_id=agent_engine_id # <-- MODIFICADO
+                remote_agent_engine_id=agent_engine_id
             )
             client.log_feedback(
                 feedback_dict=feedback,
@@ -265,8 +268,8 @@ def main() -> None:
     st.sidebar.info("Chat com o Agente de Análise de CSV.")
     
     display_messages()
-    handle_user_input(agent_engine_id=AGENT_ENGINE_ID) # <-- MODIFICADO
-    display_feedback(agent_engine_id=AGENT_ENGINE_ID) # <-- MODIFICADO
+    handle_user_input(agent_engine_id=AGENT_ENGINE_ID)
+    display_feedback(agent_engine_id=AGENT_ENGINE_ID)
 
 
 if __name__ == "__main__":
