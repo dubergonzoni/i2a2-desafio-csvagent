@@ -18,7 +18,7 @@ import os
 import uuid
 from typing import Any
 
-from frontend.utils.chat_utils import save_chat
+from .utils.chat_utils import save_chat
 from frontend.utils.multimodal_utils import (
     HELP_GCS_CHECKBOX,
     HELP_MESSAGE_MULTIMODALITY,
