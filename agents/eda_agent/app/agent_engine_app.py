@@ -171,7 +171,9 @@ def deploy_agent_engine_app(
     config = AgentEngineConfig(
         display_name=agent_name,
         description="",
-        extra_packages=extra_packages_list,
+        extra_packages=[
+          './agents/eda_agent/app',
+        ],
         env_vars=env_vars,
         #service_account=service_account,
         requirements=requirements,
