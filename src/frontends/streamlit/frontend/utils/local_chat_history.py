@@ -18,7 +18,7 @@ from datetime import datetime
 import yaml
 from langchain_core.chat_history import BaseChatMessageHistory
 
-from frontend.utils.title_summary import chain_title
+from .title_summary import chain_title
 
 
 class LocalChatMessageHistory(BaseChatMessageHistory):
