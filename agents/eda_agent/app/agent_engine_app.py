@@ -173,10 +173,10 @@ def deploy_agent_engine_app(
         description="",
         extra_packages=extra_packages_list,
         env_vars=env_vars,
-        service_account=service_account,
+        #service_account=service_account,
         requirements=requirements,
         staging_bucket=staging_bucket_uri,
-        labels=labels,
+        #labels=labels,
     )
 
     agent_config = {
