@@ -14,12 +14,14 @@
 
 # mypy: disable-error-code="arg-type"
 import json
+import os  # <-- ADICIONADO AQUI
 import uuid
 from collections.abc import Sequence
 from functools import partial
 from typing import Any
 
 import streamlit as st
+from google.cloud import aiplatform  # <-- ADICIONADO AQUI
 from langchain_core.messages import HumanMessage
 from streamlit_feedback import streamlit_feedback
 
@@ -37,12 +39,12 @@ EMPTY_CHAT_NAME = "Empty chat"
 def setup_page() -> None:
     """Configure the Streamlit page settings."""
     st.set_page_config(
-        page_title="Playground",
+        page_title="EDA Agent Playground",  # <-- NOME MODIFICADO
         layout="wide",
         initial_sidebar_state="auto",
         menu_items=None,
     )
-    st.title("Playground")
+    st.title("CSV Analysis Agent") # <-- NOME MODIFICADO
     st.markdown(MARKDOWN_STR, unsafe_allow_html=True)
 
 
@@ -157,32 +159,22 @@ def display_tool_output(
         st.markdown(msg, unsafe_allow_html=True)
 
 
-def handle_user_input(side_bar: SideBar) -> None:
+def handle_user_input(agent_engine_id: str) -> None: # <-- MODIFICADO
     """Process user input, generate AI response, and update chat history."""
     prompt = st.chat_input() or st.session_state.modified_prompt
     if prompt:
         st.session_state.modified_prompt = None
-        parts = get_parts_from_files(
-            upload_gcs_checkbox=st.session_state.checkbox_state,
-            uploaded_files=side_bar.uploaded_files,
-            gcs_uris=side_bar.gcs_uris,
-        )
-        st.session_state["gcs_uris_to_be_sent"] = ""
-        parts.append({"type": "text", "text": prompt})
+        # Simplificamos a parte de arquivos para focar na conversa
+        parts = [{"type": "text", "text": prompt}]
         st.session_state.user_chats[st.session_state["session_id"]]["messages"].append(
             HumanMessage(content=parts).model_dump()
         )
 
         display_user_input(parts)
         generate_ai_response(
-            remote_agent_engine_id=side_bar.remote_agent_engine_id,
-            agent_callable_path=side_bar.agent_callable_path,
-            url=side_bar.url_input_field,
-            authenticate_request=side_bar.should_authenticate_request,
+            remote_agent_engine_id=agent_engine_id # <-- MODIFICADO
         )
         update_chat_title()
-        if len(parts) > 1:
-            st.session_state.uploader_key += 1
         st.rerun()
 
 
@@ -195,10 +187,7 @@ def display_user_input(parts: Sequence[dict[str, Any]]) -> None:
 
 
 def generate_ai_response(
-    remote_agent_engine_id: str | None = None,
-    agent_callable_path: str | None = None,
-    url: str | None = None,
-    authenticate_request: bool = False,
+    remote_agent_engine_id: str, # <-- MODIFICADO
 ) -> None:
     """Generate and display the AI's response to the user's input."""
     ai_message = st.chat_message("ai")
@@ -207,9 +196,7 @@ def generate_ai_response(
         stream_handler = StreamHandler(st=st)
         client = Client(
             remote_agent_engine_id=remote_agent_engine_id,
-            agent_callable_path=agent_callable_path,
-            url=url,
-            authenticate_request=authenticate_request,
+            # Os outros parâmetros foram removidos para simplificar
         )
         get_chain_response(st=st, client=client, stream_handler=stream_handler)
         status.update(label="Finished!", state="complete", expanded=False)
@@ -229,7 +216,7 @@ def update_chat_title() -> None:
     )
 
 
-def display_feedback(side_bar: SideBar) -> None:
+def display_feedback(agent_engine_id: str) -> None: # <-- MODIFICADO
     """Display a feedback component and log the feedback if provided."""
     if st.session_state.run_id is not None:
         feedback = streamlit_feedback(
@@ -239,10 +226,7 @@ def display_feedback(side_bar: SideBar) -> None:
         )
         if feedback is not None:
             client = Client(
-                remote_agent_engine_id=side_bar.remote_agent_engine_id,
-                agent_callable_path=side_bar.agent_callable_path,
-                url=side_bar.url_input_field,
-                authenticate_request=side_bar.should_authenticate_request,
+                remote_agent_engine_id=agent_engine_id # <-- MODIFICADO
             )
             client.log_feedback(
                 feedback_dict=feedback,
@@ -252,13 +236,37 @@ def display_feedback(side_bar: SideBar) -> None:
 
 def main() -> None:
     """Main function to set up and run the Streamlit app."""
+    # --- INÍCIO DAS MODIFICAÇÕES ---
+    # Carregue as configurações do ambiente
+    GCP_PROJECT_ID = os.getenv("GCP_PROJECT_ID")
+    GCP_LOCATION = os.getenv("GCP_LOCATION")
+    AGENT_ENGINE_ID = os.getenv("AGENT_ENGINE_ID")
+
     setup_page()
+
+    # Verifique se as variáveis de ambiente foram definidas
+    if not all([GCP_PROJECT_ID, GCP_LOCATION, AGENT_ENGINE_ID]):
+        st.error("Erro de configuração: As variáveis de ambiente não foram definidas no Streamlit Cloud Secrets.")
+        st.info("Por favor, adicione GCP_PROJECT_ID, GCP_LOCATION, e AGENT_ENGINE_ID nos segredos do seu app.")
+        st.stop()
+        
+    # Inicialize a conexão com o Vertex AI
+    try:
+        aiplatform.init(project=GCP_PROJECT_ID, location=GCP_LOCATION)
+    except Exception as e:
+        st.error(f"Falha ao conectar com o Vertex AI: {e}")
+        st.stop()
+    # --- FIM DAS MODIFICAÇÕES ---
+
     initialize_session_state()
-    side_bar = SideBar(st=st)
-    side_bar.init_side_bar()
+    # A barra lateral foi simplificada, pois a configuração agora é automática
+    # side_bar = SideBar(st=st)
+    # side_bar.init_side_bar()
+    st.sidebar.info("Chat com o Agente de Análise de CSV.")
+    
     display_messages()
-    handle_user_input(side_bar=side_bar)
-    display_feedback(side_bar=side_bar)
+    handle_user_input(agent_engine_id=AGENT_ENGINE_ID) # <-- MODIFICADO
+    display_feedback(agent_engine_id=AGENT_ENGINE_ID) # <-- MODIFICADO
 
 
 if __name__ == "__main__":
