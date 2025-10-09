@@ -18,8 +18,8 @@ import os
 import uuid
 from typing import Any
 
-from .utils.chat_utils import save_chat
-from .utils.multimodal_utils import (
+from src.frontends.streamlit.frontend.utils.chat_utils import save_chat
+from src.frontends.streamlit.frontend.utils.multimodal_utils import (
     HELP_GCS_CHECKBOX,
     HELP_MESSAGE_MULTIMODALITY,
     upload_files_to_gcs,
