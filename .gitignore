@@ -286,3 +286,4 @@ agents/eda_agent/data/*.csv
 .coverage
 htmlcov/
 pyproject.toml
+.streamlit
