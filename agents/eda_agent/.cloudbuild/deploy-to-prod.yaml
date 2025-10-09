@@ -33,8 +33,7 @@ steps:
         uv run python -m agents.eda_agent.app.agent_engine_app \
           --project ${_PROD_PROJECT_ID} \
           --location ${_REGION} \
-          --service-account ${_APP_SA_EMAIL_PROD} \
-          --set-env-vars="COMMIT_SHA=${COMMIT_SHA}"
+          --service-account ${_APP_SA_EMAIL_PROD}
     env:
       - 'PATH=/usr/local/bin:/usr/bin:~/.local/bin'
 
