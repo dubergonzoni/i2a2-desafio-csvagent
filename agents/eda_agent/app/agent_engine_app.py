@@ -34,9 +34,9 @@ from .utils.deployment import (
     print_deployment_success,
     write_deployment_metadata,
 )
-from app.utils.gcs import create_bucket_if_not_exists
-from app.utils.tracing import CloudTraceLoggingSpanExporter
-from app.utils.typing import Feedback
+from .utils.gcs import create_bucket_if_not_exists
+from .utils.tracing import CloudTraceLoggingSpanExporter
+from .utils.typing import Feedback
 
 
 class AgentEngineApp(AdkApp):
