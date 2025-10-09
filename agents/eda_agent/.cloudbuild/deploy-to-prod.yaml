@@ -38,7 +38,7 @@ steps:
       - 'PATH=/usr/local/bin:/usr/bin:~/.local/bin'
 
 substitutions:
-  _PROD_PROJECT_ID: YOUR_PROD_PROJECT_ID
+  _PROD_PROJECT_ID: i2a2-aiagents
   _REGION: us-central1
 
 logsBucket: gs://${PROJECT_ID}-eda-agent-logs-data/build-logs
