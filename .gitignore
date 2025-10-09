@@ -285,3 +285,4 @@ agents/eda_agent/data/*.csv
 .pytest_cache/
 .coverage
 htmlcov/
+pyproject.toml
