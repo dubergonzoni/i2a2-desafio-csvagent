@@ -19,7 +19,7 @@ import uuid
 from typing import Any
 
 from .utils.chat_utils import save_chat
-from frontend.utils.multimodal_utils import (
+from .utils.multimodal_utils import (
     HELP_GCS_CHECKBOX,
     HELP_MESSAGE_MULTIMODALITY,
     upload_files_to_gcs,
