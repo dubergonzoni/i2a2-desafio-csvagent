@@ -15,25 +15,31 @@
 # mypy: disable-error-code="arg-type"
 import json
 import os
+import sys
 import uuid
 from collections.abc import Sequence
 from functools import partial
 from typing import Any
 
+# Add the project root to the Python path to resolve import issues on Streamlit Cloud
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
 import streamlit as st
 from google.cloud import aiplatform
 from langchain_core.messages import HumanMessage
+from src.frontends.streamlit.frontend.side_bar import SideBar
+from src.frontends.streamlit.frontend.style.app_markdown import MARKDOWN_STR
+from src.frontends.streamlit.frontend.utils.local_chat_history import LocalChatMessageHistory
+from src.frontends.streamlit.frontend.utils.message_editing import MessageEditing
+from src.frontends.streamlit.frontend.utils.multimodal_utils import format_content
+from src.frontends.streamlit.frontend.utils.stream_handler import (
+    Client,
+    StreamHandler,
+    get_chain_response,
+)
 from streamlit_feedback import streamlit_feedback
-
-# --- INÍCIO DAS CORREÇÕES ---
-# As importações foram alteradas para relativas (adicionando um '.')
-from .side_bar import SideBar
-from .style.app_markdown import MARKDOWN_STR
-from .utils.local_chat_history import LocalChatMessageHistory
-from .utils.message_editing import MessageEditing
-from .utils.multimodal_utils import format_content
-from .utils.stream_handler import Client, StreamHandler, get_chain_response
-# --- FIM DAS CORREÇÕES ---
 
 USER = "my_user"
 EMPTY_CHAT_NAME = "Empty chat"
